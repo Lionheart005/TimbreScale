@@ -111,6 +111,18 @@
   }
 }
 
+/* Kompakte Zahlenfelder (Oberton-Editor) ohne native Spinner */
+@utility ts-number {
+  appearance: textfield;
+  -moz-appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
 /* Checkbox im Studio-Look */
 @utility ts-checkbox {
   appearance: none;

@@ -18,6 +18,8 @@ interface DissonanceChartProps {
   onProminenceThresholdChange: (value: number) => void;
   activeRatio: number | null;
   onActiveRatioChange: (ratio: number | null) => void;
+  /** Intervalle eines gerade klingenden Akkords (leuchten kurz auf). */
+  highlightedRatios?: number[];
 }
 
 // ───────────── Konstanten ─────────────
@@ -98,6 +100,7 @@ export default function DissonanceChart({
   onProminenceThresholdChange,
   activeRatio,
   onActiveRatioChange,
+  highlightedRatios,
 }: DissonanceChartProps) {
   const [containerRef, { width, height }] = useElementSize<HTMLDivElement>();
   const dragRef = useRef<DragState | null>(null);
@@ -169,6 +172,14 @@ export default function DissonanceChart({
     activeCents === null
       ? -1
       : degrees.findIndex((d) => Math.abs(d.cents - activeCents) <= ACTIVE_TOLERANCE_CENTS);
+
+  // Akkord-Intervalle (sichtbarer Bereich) und die dazu passenden Ruhetöne.
+  const chordCents = (highlightedRatios ?? [])
+    .filter((r) => r > 0 && Number.isFinite(r))
+    .map(ratioToCents)
+    .filter((c) => c >= minCents && c <= maxCents);
+  const isChordDegree = (d: ScaleDegree) =>
+    chordCents.some((c) => Math.abs(d.cents - c) <= ACTIVE_TOLERANCE_CENTS);
 
   // ── Pointer-Logik ──
   const localPoint = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -509,9 +520,36 @@ export default function DissonanceChart({
               />
             )}
 
+            {/* Akkord-Intervalle (während ein Dreiklang klingt) */}
+            {chordCents.map((c, i) => (
+              <g key={`chord-${i}-${c.toFixed(1)}`} pointerEvents="none">
+                <line
+                  x1={xOf(c)}
+                  x2={xOf(c)}
+                  y1={PAD.top}
+                  y2={PAD.top + plotH}
+                  stroke="#34D399"
+                  strokeOpacity={0.7}
+                  strokeWidth={2}
+                  filter="url(#ts-glow)"
+                />
+                <text
+                  x={xOf(c)}
+                  y={PAD.top + plotH - 6}
+                  dx={4}
+                  fontSize="9.5"
+                  className="num"
+                  fill="#34D399"
+                >
+                  {fmtCents(c)}
+                </text>
+              </g>
+            ))}
+
             {/* Ruhetöne */}
             {degreePoints.map(({ degree, x, y }, i) => {
-              const highlighted = i === activeDegreeIndex || i === flashIndex || i === hover?.degreeIndex;
+              const highlighted =
+                i === activeDegreeIndex || i === flashIndex || i === hover?.degreeIndex || isChordDegree(degree);
               return (
                 <g key={`${degree.cents.toFixed(2)}-${i}`} pointerEvents="none">
                   <line

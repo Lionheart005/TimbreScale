@@ -4,11 +4,13 @@ import { DEFAULT_ROOT_NOTE, INSTRUMENT_PRESETS } from './data/presets';
 import { computeDissonanceCurve } from './math/dissonance';
 import { DEFAULT_MIN_PROMINENCE, extractScale } from './math/scaleExtractor';
 import { generateScalaFile } from './math/scalaExport';
+import { findBestChords } from './math/chordFinder';
 import { synthEngine } from './audio/synthEngine';
 import Header from './components/Header';
 import InstrumentPanel, { cloneInstrument } from './components/InstrumentPanel';
 import DissonanceChart from './components/DissonanceChart';
 import ScaleKeyboard from './components/ScaleKeyboard';
+import ChordSuggestions from './components/ChordSuggestions';
 
 /** Löst einen Datei-Download im Browser aus. */
 function downloadTextFile(filename: string, content: string): void {
@@ -31,10 +33,14 @@ export default function App() {
   const [instrumentB, setInstrumentB] = useState<InstrumentProfile>(() =>
     cloneInstrument(INSTRUMENT_PRESETS[1]),
   );
+  /** Optionales 3. Instrument (Akkord-Stimme C); `null` = Akkorde als A + B + B. */
+  const [instrumentC, setInstrumentC] = useState<InstrumentProfile | null>(null);
   const [droneEnabled, setDroneEnabled] = useState(false);
   const [showWesternRefs, setShowWesternRefs] = useState(true);
   const [prominenceThreshold, setProminenceThreshold] = useState(DEFAULT_MIN_PROMINENCE);
   const [activeRatio, setActiveRatio] = useState<number | null>(null);
+  /** Intervalle des gerade klingenden Akkords (für das Chart-Highlighting). */
+  const [activeChordRatios, setActiveChordRatios] = useState<number[] | null>(null);
 
   const baseFreq = rootNote.frequency;
 
@@ -49,15 +55,33 @@ export default function App() {
       }),
     [curve, instrumentA.partials, instrumentB.partials, baseFreq, prominenceThreshold],
   );
+
+  // Ruhetöne zwischen A und C – nur mit aktivem 3. Instrument (gleicher Detailgrad wie A–B).
+  const partialsC = instrumentC?.partials ?? null;
+  const degreesAC = useMemo(() => {
+    if (!partialsC) return undefined;
+    const curveAC = computeDissonanceCurve(instrumentA.partials, partialsC, baseFreq);
+    return extractScale(curveAC, instrumentA.partials, partialsC, baseFreq, {
+      minProminence: prominenceThreshold,
+    });
+  }, [instrumentA.partials, partialsC, baseFreq, prominenceThreshold]);
+
+  const chords = useMemo(
+    () =>
+      findBestChords(instrumentA.partials, instrumentB.partials, partialsC, baseFreq, degrees, degreesAC),
+    [instrumentA.partials, instrumentB.partials, partialsC, baseFreq, degrees, degreesAC],
+  );
+
   const scalaFile = useMemo(
     () =>
       generateScalaFile(degrees, {
         name: `${instrumentA.name} x ${instrumentB.name}`,
         instrumentA: instrumentA.name,
         instrumentB: instrumentB.name,
+        instrumentC: instrumentC?.name ?? null,
         baseNote: `${rootNote.name} (${baseFreq.toFixed(2)} Hz)`,
       }),
-    [degrees, instrumentA.name, instrumentB.name, rootNote.name, baseFreq],
+    [degrees, instrumentA.name, instrumentB.name, instrumentC?.name, rootNote.name, baseFreq],
   );
 
   // Bordun (Instrument A auf dem Grundton) live mit Grundton/Klangfarbe synchron halten.
@@ -95,8 +119,10 @@ export default function App() {
           <InstrumentPanel
             instrumentA={instrumentA}
             instrumentB={instrumentB}
+            instrumentC={instrumentC}
             onInstrumentAChange={setInstrumentA}
             onInstrumentBChange={setInstrumentB}
+            onInstrumentCChange={setInstrumentC}
             baseFreq={baseFreq}
           />
         </aside>
@@ -116,6 +142,7 @@ export default function App() {
               onProminenceThresholdChange={setProminenceThreshold}
               activeRatio={activeRatio}
               onActiveRatioChange={setActiveRatio}
+              highlightedRatios={activeChordRatios ?? undefined}
             />
           </section>
 
@@ -129,16 +156,15 @@ export default function App() {
               activeRatio={activeRatio}
               onActiveRatioChange={setActiveRatio}
             />
-            {/* Reservierter Bereich für M4: ChordSuggestions */}
-            <section
-              aria-label="Akkord-Vorschläge"
-              className="flex min-h-0 flex-[2] items-center justify-center rounded-xl border border-dashed border-[#262C36] bg-[#161A20]/40 px-4"
-            >
-              <p className="text-center text-xs text-[#475569]">
-                <span className="font-medium text-[#94A3B8]">Akkord-Vorschläge</span> · die
-                konsonantesten Dreiklänge dieser Klangwelt erscheinen hier in Kürze
-              </p>
-            </section>
+            <ChordSuggestions
+              chords={chords}
+              instrumentA={instrumentA}
+              instrumentB={instrumentB}
+              instrumentC={instrumentC}
+              baseFreq={baseFreq}
+              degreeCount={degrees.length}
+              onHighlightChange={setActiveChordRatios}
+            />
           </div>
         </div>
       </main>
