@@ -67,6 +67,7 @@ export default function Header({
             onChange={(e) => {
               const note = ROOT_NOTES.find((n) => n.name === e.target.value);
               if (note) onRootNoteChange(note);
+              e.currentTarget.blur();
             }}
             className="num h-8 cursor-pointer rounded-md border border-[#262C36] bg-[#161A20] px-2 text-[13px] text-[#F1F5F9] outline-none transition-colors hover:border-[#38BDF8]/50 focus-visible:border-[#38BDF8]"
           >

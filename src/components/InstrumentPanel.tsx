@@ -513,6 +513,7 @@ function InstrumentCard({ slot, baseFreq }: { slot: InstrumentSlot; baseFreq: nu
             onChange={(e) => {
               const preset = getPresetById(e.target.value);
               if (preset) onChange(cloneInstrument(preset));
+              e.currentTarget.blur();
             }}
             onKeyDown={blurOnEscape}
             className="h-8 cursor-pointer rounded-md border border-[#262C36] bg-[#0D0F12] px-2 text-[13px] text-[#F1F5F9] outline-none transition-colors hover:border-[#475569]"

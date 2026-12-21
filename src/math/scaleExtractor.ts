@@ -154,7 +154,7 @@ export function extractScale(
 
     const refined = refineMinimum(evaluate, coincidences, prev.ratio, next.ratio, cur.ratio, cur.dissonance);
     const { left, right } = barrierHeights(curve, i, refined.dissonance);
-    const prominence = Math.max(0, (Math.min(left, right) - refined.dissonance) / range);
+    const prominence = Math.min(1, Math.max(0, (Math.min(left, right) - refined.dissonance) / range));
     minima.push({ index: i, ratio: refined.ratio, dissonance: refined.dissonance, prominence });
   }
 

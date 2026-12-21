@@ -78,9 +78,17 @@ export function findBestChords(
 
   const symmetric = partialsC === null;
   const voiceC = partialsC ?? partialsB;
+  const sameSpectrumBC =
+    symmetric ||
+    (partialsB.length === voiceC.length &&
+      partialsB.every(
+        (p, idx) =>
+          Math.abs(p.ratio - voiceC[idx].ratio) < 1e-9 &&
+          Math.abs(p.amplitude - voiceC[idx].amplitude) < 1e-9,
+      ));
 
   let candidatesC: ScaleDegree[];
-  if (symmetric) {
+  if (sameSpectrumBC) {
     candidatesC = degreesAB;
   } else if (degreesAC) {
     candidatesC = degreesAC;
@@ -100,7 +108,7 @@ export function findBestChords(
       const rC = degreeC.ratio;
       const centsB = ratioToCents(rB);
       const centsC = ratioToCents(rC);
-      if (symmetric) {
+      if (sameSpectrumBC) {
         if (!(rB < rC) || centsC - centsB < minSeparation) continue;
       } else if (Math.abs(centsC - centsB) < minSeparation) {
         continue;
