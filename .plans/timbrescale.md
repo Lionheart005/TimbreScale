@@ -22,16 +22,16 @@ Pre-Decision Review durch `reviewer` (`gemini-4-neon-high`): **`APPROVE`** (Boar
 ## 3. Arbeitsstand
 - [x] Pre-Decision Review & Architektur-Blueprint (`.plans/timbrescale.md`) — Reviewer: `gemini-4-neon-high` (`APPROVE`, Board `#2`)
 - [x] **M1**: Projekt-Setup, Typen (`src/types/music.ts`), Presets (`src/data/presets.ts`), Rechenkern (`src/math/*`) + 58/58 grüne Unit-Tests, Build OK (`813a5e9`) — Worker: `Claude CLI (session_id=5713a20c-0ff3-41ae-aa51-26ad8e0150cd)`
-- [x] **M2**: Web Audio Synthese-Engine (`src/audio/voice.ts`, `src/audio/synthEngine.ts`) + 32 neue Unit-Tests (90/90 grün), Build OK — Worker: `Claude CLI (session_id=699ceb18-0855-4da5-96fe-1d207fc2f493)`
-- [ ] **M3**: Dark-Mode-UI Layout (`src/App.tsx`), `Header.tsx`, `InstrumentPanel.tsx` (Basis-Auswahl), `DissonanceChart.tsx` (SVG + Drag-Auditioning + Referenzlinien), `ScaleKeyboard.tsx` (Tastatur-Steuerung)
-- [ ] **M4**: `ChordSuggestions.tsx`, optionales 3. Instrument (C), aufklappbarer Oberton-Editor (6–8 Teiltöne), `.scl`-Export-Integration & Feinschliff
+- [x] **M2**: Web Audio Synthese-Engine (`src/audio/voice.ts`, `src/audio/synthEngine.ts`) + 32 neue Unit-Tests (90/90 grün), Build OK (`7574c2f`) — Worker: `Claude CLI (session_id=699ceb18-0855-4da5-96fe-1d207fc2f493)`
+- [x] **M3**: Dark-Mode-UI (`src/App.tsx`, `Header.tsx`, `InstrumentPanel.tsx`, `DissonanceChart.tsx`, `ScaleKeyboard.tsx`) inkl. Drag-Auditioning, Referenzlinien, Tastatur-Steuerung & `.scl`-Export, 90/90 Tests & Build OK — Worker: `Claude CLI (session_id=9a175592-2e7d-4bae-99d4-0ecdff58bd96)`
+- [ ] **M4**: `ChordSuggestions.tsx`, optionales 3. Instrument (C), aufklappbarer Oberton-Editor (6–8 Teiltöne) & Feinschliff
 - [ ] **M5**: End-to-End Browser-Verifikation (Live-Dev-Server im echten Chrome), Post-Implementation Review (`reviewer`) & Abschluss
 
 ## 4. Fehler, Risiken & Erkenntnisse
 - Node.js/npm laufen in WSL (`Ubuntu-24.04`, `/home/leonardo/.nvm/versions/node/v26.15.1/bin`).
 - **M2-Fund**: Strikter Web-Audio-Mock fing einen echten Browser-Bug ab (perkussive Stimmen planten `stop()` vor `start()`); direkt behoben.
-- **Physik-Hinweis `chordFinder.ts`**: Bei rein harmonischem Spektrum auf C4 liegen Umkehrungen (3:4:5, 12:15:20, 4:6:7) physikalisch vor Grundstellungs-Dur/Moll; bewusst unverfälscht beibehalten.
+- **M3-UX**: Nach Mausklick auf Checkbox/Slider wird Fokus entfernt, damit Tastatur-Pads sofort weiter spielbar bleiben; bei aktivem Fokus in Eingabefeldern erscheint „Tastatur pausiert“.
 
 ## 5. Nächste Schritte (Handover)
-1. M2 committen, dann **M3** (Studio-Dark-Mode-UI, `Header`, `InstrumentPanel`, `DissonanceChart`, `ScaleKeyboard`, `App`) an Claude-Opus-Worker (`high`) delegieren.
-2. Nach Supervisor-Verifikation M3 committen und M4 (Akkord-Finder-UI, 3. Instrument, Oberton-Editor, `.scl`-Export) starten.
+1. M3 committen, dann **M4** (`ChordSuggestions.tsx`, optionales 3. Instrument C, aufklappbarer Oberton-Editor in `InstrumentPanel.tsx`, Verdrahtung in `App.tsx`) an Claude-Opus-Worker (`high`) delegieren.
+2. Nach Supervisor-Verifikation M4 committen und M5 (Live-Browser-Test im echten Chrome + Post-Implementation Review) durchführen.

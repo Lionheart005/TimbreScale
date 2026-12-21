@@ -46,3 +46,100 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+/* Dezente Dark-Mode-Scrollbars (Seitenleiste, Pad-Reihe) */
+@utility ts-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #262c36 transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #262c36;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: #475569;
+  }
+}
+
+/* Schlanker Studio-Regler (Detailgrad) */
+@utility ts-range {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: #262c36;
+  }
+  &::-moz-range-track {
+    height: 3px;
+    border-radius: 9999px;
+    background: #262c36;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4.5px;
+    border-radius: 9999px;
+    background: #34d399;
+    box-shadow: 0 0 0 3px #161a20, 0 0 8px #34d399;
+  }
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 9999px;
+    background: #34d399;
+    box-shadow: 0 0 0 3px #161a20, 0 0 8px #34d399;
+  }
+  &:focus-visible {
+    outline: 1px solid #34d399;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* Checkbox im Studio-Look */
+@utility ts-checkbox {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #475569;
+  border-radius: 3px;
+  background: #0d0f12;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: #94a3b8;
+    transform: scale(0);
+    transition: transform 80ms ease-out;
+  }
+  &:checked {
+    border-color: #94a3b8;
+  }
+  &:checked::before {
+    transform: scale(1);
+  }
+  &:focus-visible {
+    outline: 1px solid #94a3b8;
+    outline-offset: 2px;
+  }
+}
